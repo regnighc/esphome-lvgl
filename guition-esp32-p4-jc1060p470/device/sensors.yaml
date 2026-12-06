@@ -104,13 +104,6 @@ binary_sensor:
           id: [home_lamp_state, lights_lamp_state]
           text: !lambda 'return std::string(x ? "On" : "Off");'
 
-  - platform: homeassistant
-    id: thermostat_boost
-    entity_id: binary_sensor.thermostat_boost
-    trigger_on_initial_state: true
-    on_state:
-      - script.execute: boost_show
-
 text_sensor:
   # ---- Light on/off ----
   - platform: homeassistant
@@ -227,6 +220,25 @@ text_sensor:
           id: btn_mode_off
           state:
             checked: !lambda 'return x == "off";'
+  # Boost: Hive's climate entity reports preset_mode "boost" while one runs.
+  # The lit button is only cleared when a boost actually ends (boost -> other),
+  # so a just-pressed button isn't wiped before Hive has caught up.
+  - platform: homeassistant
+    id: thermostat_preset
+    entity_id: climate.thermostat
+    attribute: preset_mode
+    on_value:
+      - lambda: |-
+          bool now = (x == "boost");
+          if (id(boost_active) && !now) id(boost_hours) = 0;   // boost finished or cancelled elsewhere
+          id(boost_active) = now;
+      - if:
+          condition:
+            lambda: 'return id(boost_active);'
+          then:
+            - script.stop: boost_pending
+      - script.execute: boost_show
+
   - platform: homeassistant
     id: thermostat_action
     entity_id: climate.thermostat

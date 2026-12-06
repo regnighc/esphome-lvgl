@@ -23,6 +23,10 @@ globals:
     type: int
     restore_value: true
     initial_value: '0'
+  - id: boost_active     # Hive reports preset "boost" on climate.thermostat
+    type: bool
+    restore_value: false
+    initial_value: 'false'
   - id: cam_selected     # 0 = main entrance, 1 = flat door, 2 = birdseye
     type: int
     restore_value: false
@@ -108,7 +112,7 @@ script:
     then:
       - if:
           condition:
-            lambda: 'return id(thermostat_boost).state && id(boost_hours) == hours;'
+            lambda: 'return id(boost_hours) == hours;'
           then:
             # Lit button tapped again: cancel, back to schedule
             - homeassistant.action:
@@ -116,6 +120,7 @@ script:
                 data:
                   entity_id: climate.thermostat
             - globals.set: {id: boost_hours, value: '0'}
+            - script.stop: boost_pending
           else:
             - homeassistant.action:
                 action: hive.boost_heating_on
@@ -127,16 +132,28 @@ script:
                 variables:
                   h: !lambda 'return hours;'
             - globals.set: {id: boost_hours, value: !lambda 'return hours;'}
+            - script.execute: boost_pending
       - script.execute: boost_show
-  # Light the button that started the boost; all off when Hive says no boost.
+  # Hive confirms a boost via the cloud, which can take a while. The button is
+  # lit straight away; if Hive still hasn't reported "boost" after 3 minutes,
+  # assume it didn't take and turn the button off again.
+  - id: boost_pending
+    mode: restart
+    then:
+      - delay: 3min
+      - if:
+          condition:
+            lambda: 'return !id(boost_active);'
+          then:
+            - globals.set: {id: boost_hours, value: '0'}
+            - script.execute: boost_show
+  # Light the button whose boost is running (or was just requested).
   - id: boost_show
     then:
       - lambda: |-
           lv_obj_t *b[] = {id(btn_boost2), id(btn_boost3), id(btn_boost4)};
-          bool on = id(thermostat_boost).state;
-          if (!on) id(boost_hours) = 0;
           for (int i = 0; i < 3; i++) {
-            if (on && id(boost_hours) == i + 2) lv_obj_add_state(b[i], LV_STATE_CHECKED);
+            if (id(boost_hours) == i + 2) lv_obj_add_state(b[i], LV_STATE_CHECKED);
             else lv_obj_remove_state(b[i], LV_STATE_CHECKED);
           }
 
