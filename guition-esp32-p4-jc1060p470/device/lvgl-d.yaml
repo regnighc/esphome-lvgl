@@ -13,11 +13,16 @@
 ################################################################################
 
 substitutions:
+  boost_temp: "21.5"     # Hive boost target for the 2H / 3H / 4H buttons
   frigate_url: "http://192.168.2.127:5566"
   cam_entrance: "B2C0"   # Main entrance door
   cam_flat: "B2C4"       # Flat door
 
 globals:
+  - id: boost_hours      # which boost button started the current boost (0 = none / from the Hive app)
+    type: int
+    restore_value: true
+    initial_value: '0'
   - id: cam_selected     # 0 = main entrance, 1 = flat door, 2 = birdseye
     type: int
     restore_value: false
@@ -96,6 +101,45 @@ interval:
                 bg_color: 0xFF6B6B
 
 script:
+  # ---- Heating boost (Hive): hive.boost_heating_on / _off ----
+  - id: boost_press
+    parameters:
+      hours: int
+    then:
+      - if:
+          condition:
+            lambda: 'return id(thermostat_boost).state && id(boost_hours) == hours;'
+          then:
+            # Lit button tapped again: cancel, back to schedule
+            - homeassistant.action:
+                action: hive.boost_heating_off
+                data:
+                  entity_id: climate.thermostat
+            - globals.set: {id: boost_hours, value: '0'}
+          else:
+            - homeassistant.action:
+                action: hive.boost_heating_on
+                data:
+                  entity_id: climate.thermostat
+                  temperature: "${boost_temp}"
+                data_template:
+                  time_period: "0{{ h }}:00:00"
+                variables:
+                  h: !lambda 'return hours;'
+            - globals.set: {id: boost_hours, value: !lambda 'return hours;'}
+      - script.execute: boost_show
+  # Light the button that started the boost; all off when Hive says no boost.
+  - id: boost_show
+    then:
+      - lambda: |-
+          lv_obj_t *b[] = {id(btn_boost2), id(btn_boost3), id(btn_boost4)};
+          bool on = id(thermostat_boost).state;
+          if (!on) id(boost_hours) = 0;
+          for (int i = 0; i < 3; i++) {
+            if (on && id(boost_hours) == i + 2) lv_obj_add_state(b[i], LV_STATE_CHECKED);
+            else lv_obj_remove_state(b[i], LV_STATE_CHECKED);
+          }
+
   # ---- Nav rail: highlight the current page; the small clock hides on Home ----
   - id: nav_mark
     parameters:
@@ -806,11 +850,12 @@ lvgl:
                         widgets:
                           - label: {align: CENTER, text: "Off"}
 
+              # Boost to ${boost_temp}°C for 2 / 3 / 4 hours (Hive). Tap the lit one to cancel.
               - button:
-                  id: btn_boost
+                  id: btn_boost2
                   x: 16
                   y: 320
-                  width: 256
+                  width: 80
                   height: 56
                   checked: {styles: st_boost_on}
                   layout:
@@ -819,16 +864,50 @@ lvgl:
                     flex_align_main: center
                     flex_align_cross: center
                     flex_align_track: center
-                    pad_column: 10
+                    pad_column: 6
                   on_click:
-                    - homeassistant.action:
-                        action: climate.set_preset_mode
-                        data:
-                          entity_id: climate.thermostat
-                          preset_mode: boost
+                    - script.execute: {id: boost_press, hours: 2}
                   widgets:
                     - label: {text_font: mdi_28, text: "${ic_fire}"}
-                    - label: {text: "Boost"}
+                    - label: {text_font: roboto_22, text: "2H"}
+              - button:
+                  id: btn_boost3
+                  x: 104
+                  y: 320
+                  width: 80
+                  height: 56
+                  checked: {styles: st_boost_on}
+                  layout:
+                    type: flex
+                    flex_flow: row
+                    flex_align_main: center
+                    flex_align_cross: center
+                    flex_align_track: center
+                    pad_column: 6
+                  on_click:
+                    - script.execute: {id: boost_press, hours: 3}
+                  widgets:
+                    - label: {text_font: mdi_28, text: "${ic_fire}"}
+                    - label: {text_font: roboto_22, text: "3H"}
+              - button:
+                  id: btn_boost4
+                  x: 192
+                  y: 320
+                  width: 80
+                  height: 56
+                  checked: {styles: st_boost_on}
+                  layout:
+                    type: flex
+                    flex_flow: row
+                    flex_align_main: center
+                    flex_align_cross: center
+                    flex_align_track: center
+                    pad_column: 6
+                  on_click:
+                    - script.execute: {id: boost_press, hours: 4}
+                  widgets:
+                    - label: {text_font: mdi_28, text: "${ic_fire}"}
+                    - label: {text_font: roboto_22, text: "4H"}
 
         # ---- Card 3: Front door ----
         - obj:

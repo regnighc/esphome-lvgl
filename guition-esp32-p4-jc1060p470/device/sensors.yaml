@@ -109,10 +109,7 @@ binary_sensor:
     entity_id: binary_sensor.thermostat_boost
     trigger_on_initial_state: true
     on_state:
-      - lvgl.widget.update:
-          id: btn_boost
-          state:
-            checked: !lambda 'return x;'
+      - script.execute: boost_show
 
 text_sensor:
   # ---- Light on/off ----
