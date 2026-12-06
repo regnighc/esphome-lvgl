@@ -105,6 +105,37 @@ interval:
                 bg_color: 0xFF6B6B
 
 script:
+  # ---- Last-person thumbnails ----
+  # Frigate's /api/<cam>/person/snapshot.jpg returns the latest event that HAS a
+  # saved snapshot, and Frigate saves it when the event ends. The HA "last person"
+  # sensor changes when the event starts, so a single fetch then gets the previous
+  # picture. Re-fetch over the next ~8 minutes to catch the saved snapshot;
+  # online_image sends If-None-Match / If-Modified-Since, so repeats are cheap.
+  - id: cam_entrance_refresh
+    mode: restart          # a new detection starts the sequence again
+    then:
+      - component.update: online_img_cam_2
+      - delay: 30s
+      - component.update: online_img_cam_2
+      - delay: 60s
+      - component.update: online_img_cam_2
+      - delay: 2min
+      - component.update: online_img_cam_2
+      - delay: 4min
+      - component.update: online_img_cam_2
+  - id: cam_flat_refresh
+    mode: restart          # a new detection starts the sequence again
+    then:
+      - component.update: online_img_cam_1
+      - delay: 30s
+      - component.update: online_img_cam_1
+      - delay: 60s
+      - component.update: online_img_cam_1
+      - delay: 2min
+      - component.update: online_img_cam_1
+      - delay: 4min
+      - component.update: online_img_cam_1
+
   # ---- Heating boost (Hive): hive.boost_heating_on / _off ----
   - id: boost_press
     parameters:

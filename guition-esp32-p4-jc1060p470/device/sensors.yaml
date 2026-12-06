@@ -169,8 +169,9 @@ text_sensor:
             return "--";
 
   # ---- Cameras: last person detection ----
-  # A new detection time also re-fetches that camera's snapshot, so the picture
-  # on Home always matches the "ago" text next to it.
+  # A new detection re-fetches that camera's snapshot several times over the next
+  # few minutes (see cam_*_refresh in lvgl-d.yaml): Frigate only saves the
+  # snapshot once the event has ended.
   - platform: homeassistant
     id: b2c0_last_person_detection
     entity_id: sensor.b2c0_last_person_detection
@@ -178,7 +179,7 @@ text_sensor:
       - lvgl.label.update:
           id: cam_entrance_time
           text: !lambda 'return x;'
-      - component.update: online_img_cam_2
+      - script.execute: cam_entrance_refresh
   - platform: homeassistant
     id: b2c0_last_person_detection_ago
     entity_id: sensor.b2c0_last_person_detection_ago
@@ -193,7 +194,7 @@ text_sensor:
       - lvgl.label.update:
           id: cam_flat_time
           text: !lambda 'return x;'
-      - component.update: online_img_cam_1
+      - script.execute: cam_flat_refresh
   - platform: homeassistant
     id: b2c4_last_person_detection_ago
     entity_id: sensor.b2c4_last_person_detection_ago
