@@ -48,17 +48,17 @@ text_sensor:
               lv_label_set_text(tm[i],    field(rows[i], 1).c_str());
               lv_label_set_text(title[i], field(rows[i], 2).c_str());
               lv_label_set_text(where[i], field(rows[i], 3).c_str());
-              lv_obj_remove_flag(row[i], LV_OBJ_FLAG_HIDDEN);
+              lv_obj_set_hidden(row[i], false);
             } else {
-              lv_obj_add_flag(row[i], LV_OBJ_FLAG_HIDDEN);
+              lv_obj_set_hidden(row[i], true);
             }
           }
           if (rows.empty()) {
-            lv_obj_remove_flag(id(ev_empty), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(id(ev_empty), false);
             lv_label_set_text(id(ev_next_title), "Nothing coming up");
             lv_label_set_text(id(ev_next_time), "");
           } else {
-            lv_obj_add_flag(id(ev_empty), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(id(ev_empty), true);
             lv_label_set_text(id(ev_next_title), field(rows[0], 2).c_str());
             std::string t = field(rows[0], 0) + " " + field(rows[0], 1);
             lv_label_set_text(id(ev_next_time), t.c_str());
@@ -158,8 +158,8 @@ text_sensor:
               a = (b == std::string::npos) ? x.size() + 1 : b + 1;
             }
             lv_label_set_text(lbl[i], v.c_str());
-            if (v.empty()) lv_obj_add_flag(btn[i], LV_OBJ_FLAG_HIDDEN);
-            else lv_obj_remove_flag(btn[i], LV_OBJ_FLAG_HIDDEN);
+            if (v.empty()) lv_obj_set_hidden(btn[i], true);
+            else lv_obj_set_hidden(btn[i], false);
           }
       - script.execute: music_show_speaker
   - platform: homeassistant
@@ -179,8 +179,8 @@ text_sensor:
               a = (b == std::string::npos) ? x.size() + 1 : b + 1;
             }
             lv_label_set_text(lbl[i], v.c_str());
-            if (v.empty()) lv_obj_add_flag(btn[i], LV_OBJ_FLAG_HIDDEN);
-            else lv_obj_remove_flag(btn[i], LV_OBJ_FLAG_HIDDEN);
+            if (v.empty()) lv_obj_set_hidden(btn[i], true);
+            else lv_obj_set_hidden(btn[i], false);
           }
 
 sensor:
@@ -252,7 +252,7 @@ script:
                 text: !lambda 'return id(sntp_time).now().strftime("%A");'
             - lvgl.label.update:
                 id: ev_daynum
-                text: !lambda 'return id(sntp_time).now().strftime("%d");'
+                text: !lambda 'return to_string(id(sntp_time).now().day_of_month);'
             - lvgl.label.update:
                 id: ev_month
                 text: !lambda 'return id(sntp_time).now().strftime("%B %Y");'

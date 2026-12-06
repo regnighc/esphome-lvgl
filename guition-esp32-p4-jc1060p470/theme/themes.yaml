@@ -25,7 +25,7 @@
   nav_on:     &c_nav_on     {bg_opa: COVER, bg_color: 0x24324A, text_color: 0x8DB8FF}
   rail_hi:    &c_rail_hi    {text_color: 0xF1F3F6}
   rail_lo:    &c_rail_lo    {text_color: 0xA3ABB8}
-  card:       &c_card       {bg_opa: COVER, bg_color: 0x1A1D24, radius: 20, shadow_width: 0, shadow_color: 0x000000, shadow_opa: TRANSP, shadow_ofs_y: 0}
+  card:       &c_card       {bg_opa: COVER, bg_color: 0x1A1D24, radius: 20, shadow_width: 0, shadow_color: 0x000000, shadow_opa: TRANSP, shadow_offset_y: 0}
   card_press: &c_card_press {bg_color: 0x242832}
   tile:       &c_tile       {bg_opa: COVER, bg_color: 0x242832, radius: 16}
   tile_press: &c_tile_press {bg_color: 0x2E3440}
@@ -61,7 +61,7 @@
   nav_on:     &a_nav_on     {bg_opa: 22%, bg_color: 0xFFFFFF, text_color: 0xFFFFFF}
   rail_hi:    &a_rail_hi    {text_color: 0xFFFFFF}
   rail_lo:    &a_rail_lo    {text_color: 0xF1ECFF}
-  card:       &a_card       {bg_opa: COVER, bg_color: 0x2E3450, radius: 20, shadow_width: 24, shadow_color: 0x12152A, shadow_opa: 80%, shadow_ofs_y: 10}
+  card:       &a_card       {bg_opa: COVER, bg_color: 0x2E3450, radius: 20, shadow_width: 24, shadow_color: 0x12152A, shadow_opa: 80%, shadow_offset_y: 10}
   card_press: &a_card_press {bg_color: 0x3A4062}
   tile:       &a_tile       {bg_opa: COVER, bg_color: 0x3A4062, radius: 16}
   tile_press: &a_tile_press {bg_color: 0x454C70}

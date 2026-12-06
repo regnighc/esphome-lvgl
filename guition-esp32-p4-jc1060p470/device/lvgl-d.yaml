@@ -152,8 +152,8 @@ script:
             if (i == page) lv_obj_add_state(nav[i], LV_STATE_CHECKED);
             else lv_obj_remove_state(nav[i], LV_STATE_CHECKED);
           }
-          if (page == 0) lv_obj_add_flag(id(rail_time), LV_OBJ_FLAG_HIDDEN);
-          else lv_obj_remove_flag(id(rail_time), LV_OBJ_FLAG_HIDDEN);
+          if (page == 0) lv_obj_set_hidden(id(rail_time), true);
+          else lv_obj_set_hidden(id(rail_time), false);
 
   # ---- Hallway ceiling: always comes on warm white (2700 K) ----
   # WiZ bulbs resume their last colour when turned on without one, so every
